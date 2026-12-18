@@ -31,6 +31,9 @@ modules:
         "verified" only when a verification issue (type Test, label "verification", or a summary
         starting with "Verify") that mentions it is done.
 
+        Only use links that appear in the action results. Never make up a URL; if no link was
+        given, name the page by its title.
+
         How to work:
         1. When the user asks about coverage, gaps, a trace matrix, audit readiness or a design review,
            call get-trace-report. If the user is on a Confluence page, use that page unless they name another.

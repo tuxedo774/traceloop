@@ -60,7 +60,7 @@ export async function getTraceReportAction(payload) {
   try {
     const m = await traceReport({ pageId, projectKey: pick(payload.projectKey), prefix: pick(payload.prefix) });
     if (!m.total) return `The page "${m.page.title}" has no requirement IDs with prefix ${m.prefix}- (for example ${m.prefix}-001 at the start of a table row or paragraph).`;
-    return `Requirements page: "${m.page.title}" (id ${m.page.id})${m.projectKey ? `, Jira project ${m.projectKey}` : ', all Jira projects'}.\n` + matrixToText(m, { onlyGaps: payload.onlyGaps === true || payload.onlyGaps === 'true' });
+    return `Requirements page: "${m.page.title}" (id ${m.page.id}${m.page.url ? `, ${m.page.url}` : ''})${m.projectKey ? `, Jira project ${m.projectKey}` : ', all Jira projects'}.\n` + matrixToText(m, { onlyGaps: payload.onlyGaps === true || payload.onlyGaps === 'true' });
   } catch (e) {
     return `Could not build the trace report: ${e.message}`;
   }
@@ -95,7 +95,7 @@ export async function getIssueRequirementsAction(payload) {
     const r = await requirementsForIssue(issueKey, pick(payload.prefix) || DEFAULT_PREFIX);
     if (!r.requirements.length) return `${issueKey} ("${r.issue.summary}") does not mention any requirement ID, so it is not traced to a requirement.`;
     return [`${issueKey} ("${r.issue.summary}", ${r.issue.status}${r.issue.isVerification ? ', verification task' : ''}) traces to:`]
-      .concat(r.requirements.map((q) => (q.text ? `- ${q.id}: "${q.text}" (page "${q.page.title}")${q.quality.length ? ` | wording: ${q.quality.map((x) => x.message).join(' ')}` : ''}` : `- ${q.id}: not found on any Confluence page (stale or mistyped ID?)`)))
+      .concat(r.requirements.map((q) => (q.text ? `- ${q.id}: "${q.text}" (page "${q.page.title}"${q.page.url ? `, ${q.page.url}` : ''})${q.quality.length ? ` | wording: ${q.quality.map((x) => x.message).join(' ')}` : ''}` : `- ${q.id}: not found on any Confluence page (stale or mistyped ID?)`)))
       .join('\n');
   } catch (e) {
     return `Could not read the issue: ${e.message}`;

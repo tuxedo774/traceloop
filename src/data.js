@@ -19,6 +19,7 @@ export async function getPage(pageId) {
     title: j.title,
     storage: j.body?.storage?.value || '',
     webui: j._links?.webui || '',
+    url: j._links?.base && j._links?.webui ? j._links.base + j._links.webui : '',
   };
 }
 
@@ -62,7 +63,7 @@ export async function traceReport({ pageId, projectKey, prefix }) {
   const reqs = parseRequirements(page.storage, pfx);
   const issues = reqs.length ? await findIssuesFor(reqs.map((r) => r.id), projectKey, pfx) : [];
   const matrix = buildMatrix(reqs, issues, pfx);
-  return { page: { id: page.id, title: page.title, webui: page.webui }, projectKey: projectKey || null, ...matrix };
+  return { page: { id: page.id, title: page.title, webui: page.webui, url: page.url }, projectKey: projectKey || null, ...matrix };
 }
 
 function adfParagraphs(lines) {
@@ -128,7 +129,7 @@ export async function requirementsForIssue(issueKey, prefix = DEFAULT_PREFIX) {
       const entry = pageCache.get(pid);
       const req = entry?.reqs.find((x) => x.id === id);
       if (req) {
-        hit = { id, text: req.text, quality: checkQuality(req.text), page: { id: pid, title: entry.page.title, webui: entry.page.webui } };
+        hit = { id, text: req.text, quality: checkQuality(req.text), page: { id: pid, title: entry.page.title, webui: entry.page.webui, url: entry.page.url } };
         break;
       }
     }
