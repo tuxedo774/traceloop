@@ -55,9 +55,11 @@ TraceLoop is a Forge app that integrates with Confluence (macro module), Jira (i
 
 ## Testing instructions for judges
 
-1. Install the app with the installation link on a site with Confluence, Jira and Rovo.
-2. Create a Jira project (key SAT) and a few issues that mention requirement IDs, or import `demo/jira-issues.csv` from the repository.
-3. Create a Confluence page and paste the table from `demo/demo-requirements.html`.
+Source code: https://github.com/tuxedo774/traceloop (the demo data is in the `demo/` folder).
+
+1. Install the app with the installation link on a site with Confluence, Jira and Rovo. Install it for both Confluence and Jira.
+2. Create a Jira project with the key SAT. Add a few issues whose summary mentions a requirement ID, for example "Verify REQ-001 mass budget" or "Implement REQ-003 downlink". The full list we used is in `demo/jira-issues.csv`, which you can also import with Jira's CSV importer.
+3. Create a Confluence page and paste the requirements table from `demo/demo-requirements.html`.
 4. Insert the macro "TraceLoop traceability matrix" and set the Jira project key to SAT in its settings.
-5. Open a Jira issue and look at the "Requirements (TraceLoop)" panel.
-6. In Rovo chat, choose "Traceability Agent" and try the conversation starters while viewing the requirements page.
+5. Open a Jira issue and open "Requirements (TraceLoop)" from the issue's app actions.
+6. In Rovo chat, choose "Traceability Agent" and try the conversation starters while viewing the requirements page or a Jira issue.
