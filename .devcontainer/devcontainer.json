@@ -1,0 +1,9 @@
+{
+  "name": "TraceLoop (Forge)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm install -g @forge/cli && npm install && npm test",
+  "secrets": {
+    "FORGE_EMAIL": { "description": "Atlassian account email" },
+    "FORGE_API_TOKEN": { "description": "Atlassian API token (id.atlassian.com > Security > API tokens)" }
+  }
+}

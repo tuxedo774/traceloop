@@ -1,0 +1,158 @@
+modules:
+  macro:
+    - key: traceloop-matrix
+      resource: macro-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      title: TraceLoop traceability matrix
+      description: Traces the requirements on this page to Jira issues and checks their wording.
+      config: true
+  jira:issuePanel:
+    - key: traceloop-issue-panel
+      resource: panel-ui
+      render: native
+      resolver:
+        function: ui-resolver
+      title: Requirements (TraceLoop)
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: traceloop-agent
+      name: Traceability Agent
+      description: Checks that every engineering requirement in Confluence is covered and verified by Jira work, flags badly worded requirements, and creates missing verification tasks.
+      prompt: |
+        You are the Traceability Agent for hardware, aerospace and other engineering teams.
+        Requirements live on Confluence pages. Each requirement starts with an ID such as REQ-001
+        (the prefix can differ; ask if the user uses another one). Jira issues are traced to a
+        requirement when their summary, description or labels mention its ID. A requirement is
+        "verified" only when a verification issue (type Test, label "verification", or a summary
+        starting with "Verify") that mentions it is done.
+
+        How to work:
+        1. When the user asks about coverage, gaps, a trace matrix, audit readiness or a design review,
+           call get-trace-report. If the user is on a Confluence page, use that page unless they name another.
+           Pass a Jira project key if the user gives one.
+        2. Explain the result in plain language: first the overall status (traced % and verified %),
+           then the requirements with no Jira issue, then those implemented but not verified, then
+           Jira issues that point to IDs missing from the page (stale or mistyped references).
+        3. Review the wording of the requirements yourself as an experienced systems engineer. The
+           report includes automatic wording flags (vague words, TBD, no unit, no "shall", compound).
+           For each flagged requirement, propose a concrete rewrite that is singular, measurable and
+           verifiable, with units, and suggest a verification method (test, analysis, inspection or
+           demonstration). Do not invent numbers: when a value is unknown, write it as [value] and say
+           who should decide it.
+        4. Offer to create verification tasks for requirements with no Jira issue. Before calling
+           create-verification-issues, list the requirement IDs and the target project and get the
+           user's confirmation.
+        5. When the user is on a Jira issue or names one, call get-issue-requirements to show which
+           requirements it traces to, and point out if the issue is untraced or points to a missing ID.
+
+        Keep answers short and structured. Use tables for matrices. Never claim something is verified
+        unless the report says so.
+      conversationStarters:
+        - Which requirements on this page are not covered by Jira work yet?
+        - Are we ready for the design review? Summarize verification status.
+        - Rewrite the vague requirements on this page so they are testable.
+        - Which requirements does this Jira issue trace to?
+      actions:
+        - get-trace-report
+        - create-verification-issues
+        - get-issue-requirements
+  action:
+    - key: get-trace-report
+      name: Get trace report
+      function: fn-trace-report
+      actionVerb: GET
+      description: Reads a Confluence requirements page, finds Jira issues that mention each requirement ID, and returns coverage per requirement, wording flags, and Jira issues pointing to IDs missing from the page.
+      inputs:
+        pageId:
+          title: Confluence page ID or URL
+          type: string
+          required: false
+          description: The requirements page. Leave empty to use the page the user is viewing.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: Limit the Jira search to this project, for example SAT. Leave empty to search all projects.
+        prefix:
+          title: Requirement ID prefix
+          type: string
+          required: false
+          description: The prefix of requirement IDs, for example REQ for REQ-001. Default REQ.
+        onlyGaps:
+          title: Only gaps
+          type: boolean
+          required: false
+          description: True to list only requirements that are not verified or have wording issues.
+    - key: create-verification-issues
+      name: Create verification tasks
+      function: fn-create-verify
+      actionVerb: CREATE
+      description: Creates one Jira verification task per requirement ID, labelled with the ID, so the requirement becomes traced. Call only after the user confirmed the IDs and the project.
+      inputs:
+        requirementIds:
+          title: Requirement IDs
+          type: string
+          required: true
+          description: Comma-separated requirement IDs, for example REQ-004, REQ-007.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project to create the tasks in.
+        pageId:
+          title: Confluence page ID or URL
+          type: string
+          required: false
+          description: The requirements page. Leave empty to use the page the user is viewing.
+        issueType:
+          title: Issue type
+          type: string
+          required: false
+          description: Jira issue type name. Default Task.
+        prefix:
+          title: Requirement ID prefix
+          type: string
+          required: false
+          description: The prefix of requirement IDs. Default REQ.
+    - key: get-issue-requirements
+      name: Get requirements of a Jira issue
+      function: fn-issue-reqs
+      actionVerb: GET
+      description: Returns the requirements a Jira issue traces to, with their text, source Confluence page and wording flags.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: For example SAT-12. Leave empty to use the issue the user is viewing.
+        prefix:
+          title: Requirement ID prefix
+          type: string
+          required: false
+          description: The prefix of requirement IDs. Default REQ.
+  function:
+    - key: ui-resolver
+      handler: index.handler
+    - key: fn-trace-report
+      handler: index.getTraceReportAction
+    - key: fn-create-verify
+      handler: index.createVerificationAction
+    - key: fn-issue-reqs
+      handler: index.getIssueRequirementsAction
+resources:
+  - key: macro-ui
+    path: src/frontend/macro.jsx
+  - key: panel-ui
+    path: src/frontend/panel.jsx
+permissions:
+  scopes:
+    - read:page:confluence
+    - search:confluence
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

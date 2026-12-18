@@ -1,0 +1,8 @@
+Summary,Issue Type,Labels,Description
+Verify REQ-001 random vibration (qualification test),Task,verification,Shaker test at the university lab. Move to Done for the demo.
+Battery capacity budget for REQ-002,Task,,EPS sizing spreadsheet. Move to Done for the demo.
+Ground station dashboard (REQ-003),Story,,First version of the operator UI. Move to In Progress for the demo.
+ADCS simulation for REQ-004,Task,,Monte Carlo pointing analysis.
+Verify REQ-005 link budget with RF test,Task,verification,Anechoic chamber test. Move to Done for the demo.
+Mass budget review REQ-008,Task,,Leave in To Do.
+Thermal analysis for old requirement REQ-011,Task,,REQ-011 was deleted from the baseline. This shows a stale reference.
