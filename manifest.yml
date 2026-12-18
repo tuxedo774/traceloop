@@ -6,7 +6,8 @@ modules:
       resolver:
         function: ui-resolver
       title: TraceLoop traceability matrix
-      description: Traces the requirements on this page to Jira issues and checks their wording.
+      description: Traces the requirements on this page to Jira issues and checks
+        their wording.
       config: true
   jira:issuePanel:
     - key: traceloop-issue-panel
@@ -19,7 +20,9 @@ modules:
   rovo:agent:
     - key: traceloop-agent
       name: Traceability Agent
-      description: Checks that every engineering requirement in Confluence is covered and verified by Jira work, flags badly worded requirements, and creates missing verification tasks.
+      description: Checks that every engineering requirement in Confluence is covered
+        and verified by Jira work, flags badly worded requirements, and creates
+        missing verification tasks.
       prompt: |
         You are the Traceability Agent for hardware, aerospace and other engineering teams.
         Requirements live on Confluence pages. Each requirement starts with an ID such as REQ-001
@@ -63,33 +66,41 @@ modules:
       name: Get trace report
       function: fn-trace-report
       actionVerb: GET
-      description: Reads a Confluence requirements page, finds Jira issues that mention each requirement ID, and returns coverage per requirement, wording flags, and Jira issues pointing to IDs missing from the page.
+      description: Reads a Confluence requirements page, finds Jira issues that
+        mention each requirement ID, and returns coverage per requirement,
+        wording flags, and Jira issues pointing to IDs missing from the page.
       inputs:
         pageId:
           title: Confluence page ID or URL
           type: string
           required: false
-          description: The requirements page. Leave empty to use the page the user is viewing.
+          description: The requirements page. Leave empty to use the page the user is
+            viewing.
         projectKey:
           title: Jira project key
           type: string
           required: false
-          description: Limit the Jira search to this project, for example SAT. Leave empty to search all projects.
+          description: Limit the Jira search to this project, for example SAT. Leave empty
+            to search all projects.
         prefix:
           title: Requirement ID prefix
           type: string
           required: false
-          description: The prefix of requirement IDs, for example REQ for REQ-001. Default REQ.
+          description: The prefix of requirement IDs, for example REQ for REQ-001. Default
+            REQ.
         onlyGaps:
           title: Only gaps
           type: boolean
           required: false
-          description: True to list only requirements that are not verified or have wording issues.
+          description: True to list only requirements that are not verified or have
+            wording issues.
     - key: create-verification-issues
       name: Create verification tasks
       function: fn-create-verify
       actionVerb: CREATE
-      description: Creates one Jira verification task per requirement ID, labelled with the ID, so the requirement becomes traced. Call only after the user confirmed the IDs and the project.
+      description: Creates one Jira verification task per requirement ID, labelled
+        with the ID, so the requirement becomes traced. Call only after the user
+        confirmed the IDs and the project.
       inputs:
         requirementIds:
           title: Requirement IDs
@@ -105,7 +116,8 @@ modules:
           title: Confluence page ID or URL
           type: string
           required: false
-          description: The requirements page. Leave empty to use the page the user is viewing.
+          description: The requirements page. Leave empty to use the page the user is
+            viewing.
         issueType:
           title: Issue type
           type: string
@@ -120,7 +132,8 @@ modules:
       name: Get requirements of a Jira issue
       function: fn-issue-reqs
       actionVerb: GET
-      description: Returns the requirements a Jira issue traces to, with their text, source Confluence page and wording flags.
+      description: Returns the requirements a Jira issue traces to, with their text,
+        source Confluence page and wording flags.
       inputs:
         issueKey:
           title: Jira issue key
@@ -155,4 +168,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/08550f3a-5539-4d81-9456-ef173abaa521
